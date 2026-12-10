@@ -70,7 +70,20 @@ chmod +x spectraltree/libs/astral_bin/*
 
 If ASTRAL fails with a `GLIBC` version error (e.g., `GLIBC_2.XX not found`), your system's glibc version may be too old. This can happen on older Linux distributions (e.g., Ubuntu 18.04 or earlier). Upgrading your OS or glibc should resolve the issue.
 
+## Datasets
 
+The simulated datasets used in the SDSR paper (Section 6.1) 
+are publicly available from the following repositories:
+
+- **50-species datasets** (Davidson et al., 2015):
+  [Illinois Data Bank](https://doi.org/10.13012/B2IDB-6670066_V1)
+
+- **200-species datasets** (Zhang et al., 2025):
+  [Dryad](https://doi.org/10.5061/dryad.bg79cnph0)
+
+- **10,000-species datasets** (Balaban et al., 2024):
+  [Harvard Dataverse](https://doi.org/10.7910/DVN/BCUM6P)
+  
 ## Citation
 
 If you use SDSR in your research, please cite:
