@@ -10,7 +10,7 @@ SDSR (Spectral Divide-and-conquer approach for Species tree Reconstruction) is d
 ## Installation
 
 ### Prerequisites
-- Python 3.7 or higher
+- Python 3.11 or higher
 - Linux or WSL
 
 
@@ -50,13 +50,13 @@ The reconstructed tree will be saved as `sdsr_tree.newick`.
 
 - Place your alignment files in the `alignments/` directory.
   - Default format: multiple MSAs in a single PHYLIP file.
-  - To use multiple separate PHYLIP files, set the `format_type` parameter to `"phylip_multiple_genes_from_different_files"`.
-- Open `sdsr_runner.py` and configure the other parameters as needed.
+  - To use multiple separate PHYLIP files, put them in their own subdirectory and set the `format_type` parameter to `"phylip_multiple_genes_from_different_files"`.
+- Open `sdsr_runner.py`, set `sequences_path` to your file (or subdirectory) and `number_of_genes` to the number of genes to use, and configure the other parameters as needed.
 - Run the reconstruction:
 ```bash
 python3 sdsr_runner.py
 ```
-- The reconstructed tree will be saved as `sdsr_tree.newick`
+- The reconstructed tree will be saved as `sdsr_tree.newick`.
 
 
 ### Troubleshooting
@@ -72,18 +72,43 @@ If ASTRAL fails with a `GLIBC` version error (e.g., `GLIBC_2.XX not found`), you
 
 ## Datasets
 
-The simulated datasets used in the SDSR paper (Section 6.1) 
+The simulated datasets used in the SDSR paper (Section 6.1)
 are publicly available from the following repositories:
 
 - **50-species datasets** (Davidson et al., 2015):
-  [Illinois Data Bank](https://doi.org/10.13012/B2IDB-6670066_V1)
+  [Illinois Data Bank](https://doi.org/10.13012/B2IDB-6670066_V1).
+  We used 100 datasets from two simulation conditions:
+  - HGT rate (1): ILS only (50 replicates).
+  - HGT rate (6): ILS and an average of 20 HGT events
+    per gene (50 replicates).
+
+  Each dataset contains 1,000 gene alignments.
+  Use the `all-genes.phylip` file from each replicate,
+  with `format_type='phylip_multiple_genes'`.
 
 - **200-species datasets** (Zhang et al., 2025):
-  [Dryad](https://doi.org/10.5061/dryad.bg79cnph0)
+  [Dryad](https://doi.org/10.5061/dryad.bg79cnph0).
+  We used the 50 replicates of the SR201 0.1X mutation-rate
+  condition (haploid), available in:
+  - `Alignment_SR201_0.1X_mutation_part1.tar.bz2`
+  - `Alignment_SR201_0.1X_mutation_part2.tar.bz2`
+
+  Convert the haploid FASTA alignments to PHYLIP format
+  and use `format_type='phylip_whole_genome'`.
+  SDSR automatically extracts the corresponding loci.
 
 - **10,000-species datasets** (Balaban et al., 2024):
-  [Harvard Dataverse](https://doi.org/10.7910/DVN/BCUM6P)
-  
+  [Harvard Dataverse](https://doi.org/10.7910/DVN/BCUM6P).
+  We used the 10 replicates of the HD simulation condition.
+  Convert each gene alignment to a separate PHYLIP file
+  and use `format_type='phylip_multiple_genes_from_different_files'`.
+  Set `sequences_path` to a directory containing only these files.
+
+Each run of `sdsr_runner.py` reconstructs one tree from one replicate.
+For each replicate, set `sequences_path`, `number_of_genes` and
+`path_to_exported_trees` in `sdsr_runner.py`.
+The experimental parameter settings are described in the paper.
+
 
 ## License
 
