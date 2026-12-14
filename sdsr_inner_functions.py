@@ -25,6 +25,7 @@ import copy
 import time
 import tempfile
 import resource
+import random
 
 class STDR_for_Multiple_Alignments():
     
@@ -32,7 +33,8 @@ class STDR_for_Multiple_Alignments():
                 inner_method, threshold, sum_or_median, path_to_exported_trees, 
                 output_estimated_ml_trees_path, output_astral_file_name, cd_path_for_astral_exe, 
                 different_num_of_genes_to_reconstruct=False, number_of_genes_for_reconstruction=None,
-                partition_only = False, astral_bin = "astral4"):
+                partition_only = False, astral_bin = "astral4",
+                merge_method = "random_outgroup", random_seed = 42):
         
         self.sequences_path = sequences_path
         self.format_type = format_type
@@ -49,6 +51,8 @@ class STDR_for_Multiple_Alignments():
         self.number_of_genes_for_reconstruction = number_of_genes_for_reconstruction
         self.partition_only = partition_only
         self.astral_bin = astral_bin
+        self.merge_method = merge_method
+        self._outgroup_rng = random.Random(random_seed)
 
 
     '''
@@ -452,7 +456,7 @@ class STDR_for_Multiple_Alignments():
         # Define the constrained k-means clustering
         clf = KMeansConstrained(
             n_clusters=2,
-            size_min = int(max(3, len(fiedler) * self.min_percent_for_balanced_kmean)),
+            size_min = int(max(4, len(fiedler) * self.min_percent_for_balanced_kmean)),
             size_max=None,
             random_state=0)
         clf.fit_predict(fiedler)        
@@ -498,15 +502,22 @@ class STDR_for_Multiple_Alignments():
         #buildind sub array 1 with outgrop
         indexes_1 = list(locate(self.partial_partition, lambda x: x == 1))
         indexes_2 = list(locate(self.partial_partition, lambda x: x == 0))        
-        #find the index of the average value in group 1
-        fiedler_values_in_group_1 = self.partial_fiedler[indexes_1]
-        average_fiedler_values_in_group_1 = np.mean(fiedler_values_in_group_1)
-        index_most_similar_value_to_average_in_group_1 = self.find_closest_index(average_fiedler_values_in_group_1, self.partial_fiedler, indexes_1)
-        #find the index of the average value in group 2
-        fiedler_values_in_group_2 = self.partial_fiedler[indexes_2]
-        average_fiedler_values_in_group_2 = np.mean(fiedler_values_in_group_2)
-        index_most_similar_value_to_average_in_group_2 = self.find_closest_index(average_fiedler_values_in_group_2, self.partial_fiedler, indexes_2)        
-        #insert the average index from the other group
+
+        if self.merge_method == 'random_outgroup':
+            #pick a random taxon from each group to serve as the other group's outgroup
+            index_most_similar_value_to_average_in_group_1 = self._outgroup_rng.choice(indexes_1)
+            index_most_similar_value_to_average_in_group_2 = self._outgroup_rng.choice(indexes_2)
+        else:
+            #find the index of the average value in group 1
+            fiedler_values_in_group_1 = self.partial_fiedler[indexes_1]
+            average_fiedler_values_in_group_1 = np.mean(fiedler_values_in_group_1)
+            index_most_similar_value_to_average_in_group_1 = self.find_closest_index(average_fiedler_values_in_group_1, self.partial_fiedler, indexes_1)
+            #find the index of the average value in group 2
+            fiedler_values_in_group_2 = self.partial_fiedler[indexes_2]
+            average_fiedler_values_in_group_2 = np.mean(fiedler_values_in_group_2)
+            index_most_similar_value_to_average_in_group_2 = self.find_closest_index(average_fiedler_values_in_group_2, self.partial_fiedler, indexes_2)        
+        
+        #insert the index from the other group
         indexes_1.insert(0, index_most_similar_value_to_average_in_group_2)
         indexes_2.insert(0, index_most_similar_value_to_average_in_group_1)
 
