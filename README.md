@@ -65,7 +65,7 @@ If the binaries aren't executable:
 ```bash
 chmod +x spectraltree/libs/raxmlHPC_bin/raxmlHPC-SSE3-linux
 
-chmod +x spectraltree/libs/astral_bin/*
+chmod +x spectraltree/libs/astral_bin/astral4
 ```
 
 If ASTRAL fails with a `GLIBC` version error (e.g., `GLIBC_2.XX not found`), your system's glibc version may be too old. This can happen on older Linux distributions (e.g., Ubuntu 18.04 or earlier). Upgrading your OS or glibc should resolve the issue.
@@ -84,6 +84,30 @@ are publicly available from the following repositories:
 - **10,000-species datasets** (Balaban et al., 2024):
   [Harvard Dataverse](https://doi.org/10.7910/DVN/BCUM6P)
   
+
+## License
+
+The original SDSR code is licensed under the MIT License
+(see [LICENSE](LICENSE)).
+
+### Third-Party Software
+
+SDSR includes external executables distributed under their
+respective original licenses:
+
+- **ASTRAL-IV (v1.25.4.8):** GNU Affero General Public License v3.0.
+  - [Original repository](https://github.com/chaoszhang/ASTER)
+  - [Source code (ASTER v1.25)](https://github.com/chaoszhang/ASTER/tree/v1.25)
+  - [License](spectraltree/libs/astral_bin/LICENSE)
+
+- **RAxML (v8.2.9):** GNU General Public License.
+  - [Original repository](https://github.com/stamatak/standard-RAxML)
+  - [Source code (v8.2.9)](https://github.com/stamatak/standard-RAxML/tree/v8.2.9)
+  - [License](spectraltree/libs/raxmlHPC_bin/LICENSE)
+
+The MIT License of SDSR does not supersede the original
+licenses of third-party software.
+
 ## Citation
 
 If you use SDSR in your research, please cite:
